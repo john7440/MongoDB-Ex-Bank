@@ -5,13 +5,13 @@ title Exo MongoDb -  bank
 abstract class Operation {
   # id : Long
   # montant : double
-  # dateOperation : LocalDateTime
+  # date_operation : LocalDateTime
   # description : String
 
 }
 
 class Depot {
-  - modePaiement : String
+  - mode_paiement : String
 }
 
 class Retrait {
@@ -24,10 +24,9 @@ class Virement {
 
 class CompteBancaire {
   - id : Long
-  - numeroCompte : String
-  - compteDestinataire
+  - numero_compte : String
   - solde : double
-  - dateCreation : LocalDate
+  - date_creation : LocalDate
   - statut : StatutCompte
 }
 
@@ -52,7 +51,7 @@ Operation <|-- Virement
 Client "1" *-- "1..*" CompteBancaire : possède >
 CompteBancaire "1" *-- "0..*" Operation : contient >
 
-CompteBancaire --> StatutCompte
 
+CompteBancaire --> StatutCompte
 
 @enduml
