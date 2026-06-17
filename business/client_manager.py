@@ -1,4 +1,5 @@
 from database.db import db
+from bson.objectid import ObjectId
 
 def create_client():
     print("\n--- Création d'un client -----")
@@ -18,7 +19,7 @@ def display_clients():
         print("Aucun client trouvé")
         return
     for client in clients:
-        print(f"{client['nom'].upper()} {client['prenom']} :  {client['email']}")
+        print(f"'{client['id']} {client['nom'].upper()} {client['prenom']} :  {client['email']}")
 
 def search_client():
     print("\n --Rechercher un client --- ")
@@ -30,3 +31,26 @@ def search_client():
     else:
         for client in clients:
             print(f" {client['nom'].upper()} {client['prenom']} : {client['email']}")
+
+def update_client():
+    print("\n -- Modification d'un client --- ")
+    search_id = input("ID: ")
+    try:
+        client_id = ObjectId(search_id)
+        client = db.clients.find_one({"_id": client_id})
+
+        if not client:
+            print("client introuvable !")
+            return
+
+        new_name = input(f"Nouveau nom ({client['nom']}) : ") or client['nom']
+        new_fname = input(f"Nouveau prénom ({client['prenom']}) : ") or client['prenom']
+        new_email = input(f"Nouvel email ({client['email']}) : ") or client['email']
+        new_address = input(f"Nouvelle adresse ({client['adresse']}) : ") or client['adresse']
+
+        db.clients.update_one({"_id": client_id},
+            {"$set": {"nom": new_name, "prenom": new_fname, "email": new_email, "adresse": new_address}}
+        )
+
+    except Exception as e:
+        print("Id invalive: ", e)
