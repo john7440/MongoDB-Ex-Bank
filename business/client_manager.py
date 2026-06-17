@@ -10,3 +10,12 @@ def create_client():
     new_client = { "nom": nom,"prenom": prenom, "email": email, "adresse": adresse}
     resultat = db.clients.insert_one(new_client)
     print(f"Client {resultat.nom} {resultat.prenom} créé !")
+
+def display_clients():
+    print("\n --- Liste des clients --- ")
+    clients = list(db.clients.find())
+    if not clients:
+        print("Aucun client trouvé")
+        return
+    for client in clients:
+        print(f"{client['nom'].upper()} {client['prenom']} :  {client['email']}")
