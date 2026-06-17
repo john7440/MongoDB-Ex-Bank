@@ -113,6 +113,37 @@ def transfer():
 
     print(f"Virement de {amount} € effectué avec succès")
 
+def transaction_history():
+    print("\n ---Historique des operations ---")
+    print("De quel compte voulez vous voir l'historique ?")
+    account_id = utils.select_account()
+
+    if not account_id:
+        return
+
+    operations = db.operations.find({"$or": [{"compteSourceId": account_id},{"compteDestinataireId": account_id}]
+                                        }).sort("dateOperation", -1)
+    print("\n===== RELEVÉ D'OPERATIONS ====")
+    ops_list = list(operations)
+    if not ops_list:
+        print("Aucune opération pour ce compte")
+    else:
+        for op in ops_list:
+            date_str = op['dateOperation'].strftime('%d/%m/%Y %H:%M')
+
+            if op['typeOperation'] == "DEPOT":
+                print(f"[{date_str}] DEPOT   : +{op['montant']} € (Mode de paiement: {op.get('modePaiement', 'N/A')})")
+
+            elif op['typeOperation'] == "RETRAIT":
+                print(f"[{date_str}] RETRAIT : -{op['montant']} €  + (Frais: {op.get('frais', 0)}€)")
+
+            elif op['typeOperation'] == "VIREMENT":
+                if op['compteSourceId'] == account_id:
+                    print(f"[{date_str}]VIREMENT ÉMIS : -{op['montant']} € (Motif: {op.get('motif', '')})")
+                else:
+                    print(f"[{date_str}]VIREMENT REÇU : +{op['montant']} € (Motif: {op.get('motif', '')})")
+    print("===============================")
+
 #------------menu operation------------------
 def menu_operations():
     while True:
@@ -120,6 +151,7 @@ def menu_operations():
         print("1. Dépot")
         print("2. Retrait")
         print("3. Virement")
+        print("4. Historique des opérations")
         print("0. Retour au menu principal")
 
         operation_choice = input("Votre choix: ")
@@ -127,6 +159,7 @@ def menu_operations():
             case "1":deposit()
             case "2":withdrawal()
             case "3":transfer()
+            case "4":transaction_history()
             case "0":return
             case _: print("choix invalide !")
 
