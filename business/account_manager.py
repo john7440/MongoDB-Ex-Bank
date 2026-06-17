@@ -25,3 +25,15 @@ def create_account():
     db.comptes.insert_one(new_account)
     print("Compte créé avec succes")
 
+def display_accounts():
+    print("\n --- Liste des comptes ---")
+    comptes = list(db.comptes.find())
+
+    if not comptes:
+        print("Comptes non existant")
+        return
+    for c in comptes:
+        print(f"{c['numeroCompte']} | {c['solde']} | {c['statut']}")
+
+
+
