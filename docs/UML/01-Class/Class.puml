@@ -1,0 +1,58 @@
+@startuml BankingSystem
+
+title Exo MongoDb -  bank
+
+abstract class Operation {
+  # id : Long
+  # montant : double
+  # dateOperation : LocalDateTime
+  # description : String
+
+}
+
+class Depot {
+  - modePaiement : String
+}
+
+class Retrait {
+  - frais : double
+}
+
+class Virement {
+  - motif : String
+}
+
+class CompteBancaire {
+  - id : Long
+  - numeroCompte : String
+  - solde : double
+  - dateCreation : LocalDate
+  - statut : StatutCompte
+}
+
+class Client {
+  - id : Long
+  - nom : String
+  - prenom : String
+  - email : String
+  - adresse : String
+}
+
+enum StatutCompte {
+  ACTIF
+  SUSPENDU
+  CLOTURE
+}
+
+Operation <|-- Depot
+Operation <|-- Retrait
+Operation <|-- Virement
+
+Client "1" *-- "1..*" CompteBancaire : possède >
+CompteBancaire "1" *-- "0..*" Operation : contient >
+Virement "0..*" --> "1" CompteBancaire : compte destinataire >
+
+CompteBancaire --> StatutCompte
+
+
+@enduml
