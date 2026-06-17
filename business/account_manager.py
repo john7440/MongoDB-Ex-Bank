@@ -77,6 +77,15 @@ def update_account_status():
     )
     print("Statut du compte mis à jour")
 
+def delete_account():
+    compte_id = utils.select_account()
+
+    if not compte_id:
+        return
+
+    db.comptes.delete_one({'_id': compte_id})
+    print("Compte supprimé avec succes")
+
 
 #------------menu account------------------
 def menu_accounts():
@@ -95,7 +104,7 @@ def menu_accounts():
             case "2":display_accounts()
             case "3":show_account()
             case "4":update_account_status()
-            #case "5":delete_client()
+            case "5":delete_account()
             case "0":return
             case _: print("choix invalide !")
 
