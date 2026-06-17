@@ -1,6 +1,6 @@
-from datetime import datetime
-
 from database.db import db
+from models.account_model import Account
+from models.client_model import Client
 from utils import utils
 
 def create_account():
@@ -19,71 +19,75 @@ def create_account():
         print("Montant invalide ! solde mis a 0.0")
         balance = 0.0
 
-    new_account = {"numeroCompte": account_number, "solde": balance, 'dateCreation': datetime.now(),
-                   "statut": "'ACTIF", "clientId": client_id}
+    new_account = Account(numero_compte= account_number, solde=balance, statut="ACTIF", client_id=client_id)
 
-    db.comptes.insert_one(new_account)
+    db.comptes.insert_one(new_account.to_dict())
     print("Compte créé avec succes")
 
 def display_accounts():
     print("\n --- Liste des comptes ---")
-    comptes = list(db.comptes.find())
+    documents = db.comptes.find()
+    accounts = [Account.from_dict(doc) for doc in documents]
 
-    if not comptes:
+    if not accounts:
         print("Comptes non existant")
         return
-    for c in comptes:
-        print(f"{c['numeroCompte']} | {c['solde']} | {c['statut']}")
+    for c in accounts:
+        print(f"Numéro: {c.numero_compte} | Solde: {c.solde} € | Statut: {c.statut}")
 
 def show_account():
     print('\n --- Consulter un compte ----')
     compte_id = utils.select_account()
 
     if not compte_id:
-        print("Comptes non existant")
+        print("Compte non existant")
         return
 
-    account = db.comptes.find_one({'_id': compte_id})
-    client = db.clients.find_one({'_id': account['clientId']})
+    doc = db.comptes.find_one({"_id": compte_id})
+    account = Account.from_dict(doc)
+
+    client_doc = db.clients.find_one({"_id": account.client_id})
+    client = Client.from_dict(client_doc)
 
     print("\n=== DETAILS DU COMPTE ===")
-    print(f"Numéro : {account['numeroCompte']}")
-    print(f"Solde: {account['solde']} €")
-    print(f"Statut: {account['statut']}")
-    print(f"Créé le : {account['dateCreation'].strftime('%d/%m/%Y %H:%M')}")
+    print(f"Numéro : {account.numero_compte}")
+    print(f"Solde: {account.solde} €")
+    print(f"Statut: {account.statut}")
+    print(f"Créé le : {account.date_creation.strftime('%d/%m/%Y %H:%M')}")
     if client:
-        print(f"Propriétaire : {client['nom']} {client['prenom']}")
+        print(f"Propriétaire : {client.nom} {client.prenom}")
     print("=========================")
 
 def update_account_status():
-    compte_id = utils.select_account()
+    account_id = utils.select_account()
 
-    if not compte_id:
-        print("Comptes non existant")
+    if not account_id:
+        print("Compte non existant")
         return
 
-    account = db.comptes.find_one({'_id': compte_id})
+    doc = db.comptes.find_one({"_id": account_id})
+    account = Account.from_dict(doc)
 
-    print(f"Statut actuel : {account['statut']}")
+    print(f"Statut actuel : {account.statut}")
     print("Nouveaux statuts possibles : 1. ACTIF | 2. SUSPENDU | 3. CLOTURE")
     status_choice = input("Votre choix (laisser vide pour ne rien changer) : ")
 
-    new_status = account['statut']
+    new_status = account.statut
     if status_choice == "1": new_status = "ACTIF"
     elif status_choice == "2": new_status = "SUSPENDU"
     elif status_choice == "3": new_status = "CLOTURE"
 
-    db.comptes.update_one({"_id": compte_id},{"$set": {"statut": new_status}}
-    )
+    account.statut = new_status
+    db.comptes.update_one({"_id": account_id}, {"$set": {"statut": account.statut}})
     print("Statut du compte mis à jour")
 
 def delete_account():
-    compte_id = utils.select_account()
+    account_id = utils.select_account()
 
-    if not compte_id:
+    if not account_id:
         return
 
-    db.comptes.delete_one({'_id': compte_id})
+    db.comptes.delete_one({'_id': account_id})
     print("Compte supprimé avec succes")
 
 
