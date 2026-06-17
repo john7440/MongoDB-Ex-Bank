@@ -1,4 +1,5 @@
-from datetime import datetime
+from models.account_model import Account
+from models.operation_model import Deposit, Withdrawal, Transfer
 from utils import utils
 
 from database.db import db
@@ -21,17 +22,15 @@ def deposit():
 
     payment_method = input("Mode de paiement (ex: Especes, Cheque, Croquettes...) : ")
 
-    operation = {
-        "typeOperation": "DEPOT",
-        "montant": amount,
-        "dateOperation": datetime.now(),
-        "description": "Dépot au guichet",
-        "compteSourceId": account_id,
-        "modePaiement": payment_method
-    }
-    db.operations.insert_one(operation)
+    new_deposit = Deposit(
+        montant=amount,
+        description="Dépot au guichet",
+        compte_source_id=account_id,
+        mode_paiement=payment_method
+    )
+    db.operations.insert_one(new_deposit.to_dict())
 
-    db.comptes.update_one({"_id": account_id},{"$inc": {"solde": amount}},)
+    db.comptes.update_one({"_id": account_id}, {"$inc": {"solde": amount}})
     print(f"Dépot de {amount} {payment_method} effectué avec succes")
 
 def withdrawal():
@@ -40,33 +39,27 @@ def withdrawal():
     if account_id == 0:
         return
 
-    account = db.comptes.find_one({"_id": account_id})
-    print(f"Solde disponible : {account['solde']} €")
+    compte_doc = db.comptes.find_one({"_id": account_id})
+    account = Account.from_dict(compte_doc)
+    print(f"Solde disponible : {account.solde} €")
 
-    try:
-        amount = float(input("Montant à retirer: "))
-        costs = float(input("Frais de retrait (0 si aucun) : ") or "0")
+    amount = float(input("Montant à retirer: "))
+    costs = float(input("Frais de retrait (0 si aucun) : ") or "0")
 
-        total_withdrawal = amount + costs
-        if total_withdrawal > account['solde']:
-            print("Solde insuffisant !")
-            return
-    except ValueError:
-        print("Montant invalide")
+    if(amount+costs) > account.solde:
+        print("Solde insuffisant")
         return
 
-    operation = {
-        "typeOperation": "RETRAIT",
-        "montant": amount,
-        "dateOperation": datetime.now(),
-        "description": "Retrait d'especes",
-        "compteSourceId": account_id,
-        "frais": costs
-    }
-    db.operations.insert_one(operation)
+    new_withdrawal = Withdrawal(
+        montant=amount,
+        description="Retrait d'espèces",
+        compte_source_id= account_id,
+        frais=costs
+    )
 
-    db.comptes.update_one({"_id": account_id},{"$inc": {"solde": -total_withdrawal}})
-    print(f"Retrait de {amount}€ (frais: {costs}€) effectué")
+    db.operations.insert_one(new_withdrawal.to_dict())
+    db.comptes.update_one({"_id": account_id}, {"$inc": {"solde": -(amount + costs)}})
+    print(f"Retrait de {amount} € ( + frais: {costs} €) effectué")
 
 def transfer():
     print("\n --- Effectuer un virement ---")
@@ -84,11 +77,12 @@ def transfer():
         print("Le compte source et destinataire doivent etre différents")
         return
 
-    source_account = db.comptes.find_one({"_id": source_account_id})
+    source_account_doc = db.comptes.find_one({"_id": source_account_id})
+    source_account = Account.from_dict(source_account_doc)
 
     try:
-        amount =float(input(f"Montant à virer (Solde dispo: {source_account['solde']} €) : "))
-        if amount > source_account['solde']:
+        amount =float(input(f"Montant à virer (Solde dispo: {source_account.solde} €) : "))
+        if amount > source_account.solde:
             print("Solde insuffisant")
             return
     except ValueError:
@@ -97,16 +91,14 @@ def transfer():
 
     motif = input("Motif du virement : ")
 
-    operation = {
-        "typeOperation": "VIREMENT",
-        "montant": amount,
-        "dateOperation": datetime.now(),
-        "description": "Virement émis",
-        "compteSourceId": source_account_id,
-        "compteDestinataireId": receiving_account_id,
-        "motif": motif
-    }
-    db.operations.insert_one(operation)
+    new_transfer = Transfer(
+        montant=amount,
+        description="Virement émis",
+        compte_source_id=source_account_id,
+        compte_destinataire_id=receiving_account_id,
+        motif=motif
+    )
+    db.operations.insert_one(new_transfer.to_dict())
 
     db.comptes.update_one({"_id": source_account_id}, {"$inc": {"solde": -amount}})
     db.comptes.update_one({"_id": receiving_account_id}, {"$inc": {"solde": amount}})
@@ -121,28 +113,28 @@ def transaction_history():
     if not account_id:
         return
 
-    operations = db.operations.find({"$or": [{"compteSourceId": account_id},{"compteDestinataireId": account_id}]
-                                        }).sort("dateOperation", -1)
+    documents = (db.operations.find({"$or": [{"compte_source_id": account_id}, {"compte_destinataire_id": account_id}]})
+                 .sort("date_operation", -1))
+
+    operations = [utils.polymorphisme_from_doc(doc) for doc in documents]
+
     print("\n===== RELEVÉ D'OPERATIONS ====")
-    ops_list = list(operations)
-    if not ops_list:
+    if not operations:
         print("Aucune opération pour ce compte")
     else:
-        for op in ops_list:
-            date_str = op['dateOperation'].strftime('%d/%m/%Y %H:%M')
+        for op in operations:
+            date_str = op.date_operation.strftime('%d/%m/%Y %H:%M')
 
-            if op['typeOperation'] == "DEPOT":
-                print(f"[{date_str}] DEPOT   : +{op['montant']} € (Mode de paiement: {op.get('modePaiement', 'N/A')})")
-
-            elif op['typeOperation'] == "RETRAIT":
-                print(f"[{date_str}] RETRAIT : -{op['montant']} €  + (Frais: {op.get('frais', 0)}€)")
-
-            elif op['typeOperation'] == "VIREMENT":
-                if op['compteSourceId'] == account_id:
-                    print(f"[{date_str}]VIREMENT ÉMIS : -{op['montant']} € (Motif: {op.get('motif', '')})")
+            if isinstance(op, Deposit):
+                print(f"[{date_str}] DEPOT   : +{op.montant} € (Mode: {op.mode_paiement})")
+            elif isinstance(op, Withdrawal):
+                print(f"[{date_str}] RETRAIT : -{op.montant} € (Frais: {op.frais}€)")
+            elif isinstance(op, Transfer):
+                if op.compte_source_id == account_id:
+                    print(f"[{date_str}] VIREMENT ÉMIS : -{op.montant} € (Motif: {op.motif})")
                 else:
-                    print(f"[{date_str}]VIREMENT REÇU : +{op['montant']} € (Motif: {op.get('motif', '')})")
-    print("===============================")
+                    print(f"[{date_str}] VIREMENT REÇU : +{op.montant} € (Motif: {op.motif})")
+            print("===========================")
 
 #------------menu operation------------------
 def menu_operations():
