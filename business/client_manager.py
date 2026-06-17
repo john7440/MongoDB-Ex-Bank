@@ -54,3 +54,16 @@ def update_client():
 
     except Exception as e:
         print("Id invalive: ", e)
+
+def delete_client():
+    print("\n -- Supprimer un client --- ")
+    search_id = input("ID: ")
+    try:
+        client_id = db.clients.find_one({"_id": ObjectId(search_id)})
+        result = db.clients.delete_one({"_id": ObjectId(client_id)})
+        if result.deleted_count > 0:
+            print("Client correctement supprimé")
+        else:
+            print("Client introuvable !")
+    except Exception as e:
+        print("Id invalide: ", e)
