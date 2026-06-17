@@ -8,7 +8,7 @@ def main_menu():
     while True:
         print("\n --- Boursorama ----")
         print("1. Gestion des clients")
-        print("2. Gestion des comtpes")
+        print("2. Gestion des comptes")
         print("3. Opérations bancaire")
         print("0. Quitter")
 
