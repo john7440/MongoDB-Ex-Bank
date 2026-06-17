@@ -55,6 +55,29 @@ def show_account():
         print(f"Propriétaire : {client['nom']} {client['prenom']}")
     print("=========================")
 
+def update_account_status():
+    compte_id = utils.select_account()
+
+    if not compte_id:
+        print("Comptes non existant")
+        return
+
+    account = db.comptes.find_one({'_id': compte_id})
+
+    print(f"Statut actuel : {account['statut']}")
+    print("Nouveaux statuts possibles : 1. ACTIF | 2. SUSPENDU | 3. CLOTURE")
+    status_choice = input("Votre choix (laisser vide pour ne rien changer) : ")
+
+    new_status = account['statut']
+    if status_choice == "1": new_status = "ACTIF"
+    elif status_choice == "2": new_status = "SUSPENDU"
+    elif status_choice == "3": new_status = "CLOTURE"
+
+    db.comptes.update_one({"_id": compte_id},{"$set": {"statut": new_status}}
+    )
+    print("Statut du compte mis à jour")
+
+
 #------------menu account------------------
 def menu_accounts():
     while True:
@@ -71,7 +94,7 @@ def menu_accounts():
             case "1":create_account()
             case "2":display_accounts()
             case "3":show_account()
-            #case "4":update_client()
+            case "4":update_account_status()
             #case "5":delete_client()
             case "0":return
             case _: print("choix invalide !")
