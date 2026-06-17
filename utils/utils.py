@@ -42,7 +42,7 @@ def select_account():
 
         print(f"{i}. {c['numeroCompte']} | Solde: {c['solde']}€ | Statut: {c['statut']} | Propriétaire: {nom_client}")
 
-    account_choice = input("\Entrez le n° du compte (0 pour annuler): ")
+    account_choice = input("\nEntrez le n° du compte (0 pour annuler): ")
     if account_choice == '0':
         return None
     try:

@@ -25,7 +25,7 @@ client_fms_id = clients_insert.inserted_ids[2]
 comptes_data = [
     {"numeroCompte": "FR123456789", "solde": 1500000.00, "dateCreation": datetime.now(), "statut": "ACTIF", "clientId": client_mor_id},
     {"numeroCompte": "FR987654321", "solde": 9.00, "dateCreation": datetime.now(), "statut": "ACTIF", "clientId": client_theo_id},
-    {"numeroCompte": "FR666666666", "solde": 83000.26, "dateCreation": datetime.now(), "statut": "ACTIF", "clientId": client_theo_id}
+    {"numeroCompte": "FR666666666", "solde": 83000.26, "dateCreation": datetime.now(), "statut": "ACTIF", "clientId": client_fms_id}
 ]
 
 comptes_insert = db.comptes.insert_many(comptes_data)
