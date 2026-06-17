@@ -9,23 +9,23 @@ db.clients.drop()
 db.comptes.drop()
 db.operations.drop()
 
-# --------créatin des clients --------------------
+# --------création des clients --------------------
 clients_data = [
-    {"nom":"Diop", 'prenom':'Mor', "email": 'mor.diop@skyblog.fr', "adresse": "3 rue de la pierre en bois" },
-    {"nom":"Sarhane", 'prenom':'Théodore', "email": 'theo_du_64@3dx.fr', "adresse": "Salle Connexion" },
-    {"nom":"FMS", 'prenom':'Jean-Michel', "email": 'jean.michel@fms-ea.com', "adresse": "Panama" }
+    {"nom":"Miop", 'prenom':'Dor', "email": 'dor.miop@skyblog.fr', "adresse": "3 rue de la pierre en bois" },
+    {"nom":"Sarhane", 'prenom':'Théodore', "email": 'theodort_du_64@3dx.fr', "adresse": "Salle Connexion" },
+    {"nom":"Zion-Fiscal", 'prenom':'Eva', "email": 'eva_zion_fiscal@impots.gouv', "adresse": "Panama" }
 ]
 
 clients_insert = db.clients.insert_many(clients_data)
 client_mor_id = clients_insert.inserted_ids[0]
 client_theo_id = clients_insert.inserted_ids[1]
-client_fms_id = clients_insert.inserted_ids[2]
+client_eva_id = clients_insert.inserted_ids[2]
 
 # ---------------------création comptes------------
 comptes_data = [
     {"numero_compte": "FR123456789", "solde": 1500000.00, "date_creation": datetime.now(), "statut": "ACTIF", "client_id": client_mor_id},
     {"numero_compte": "FR987654321", "solde": 9.00, "date_creation": datetime.now(), "statut": "ACTIF", "client_id": client_theo_id},
-    {"numero_compte": "FR666666666", "solde": 83000.26, "date_creation": datetime.now(), "statut": "ACTIF", "client_id": client_fms_id}
+    {"numero_compte": "FR666666666", "solde": 8300000.26, "date_creation": datetime.now(), "statut": "ACTIF", "client_id": client_eva_id}
 ]
 
 comptes_insert = db.comptes.insert_many(comptes_data)
