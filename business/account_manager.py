@@ -35,5 +35,44 @@ def display_accounts():
     for c in comptes:
         print(f"{c['numeroCompte']} | {c['solde']} | {c['statut']}")
 
+def show_account():
+    print('\n --- Consulter un compte ----')
+    compte_id = utils.select_account()
 
+    if not compte_id:
+        print("Comptes non existant")
+        return
+
+    account = db.comptes.find_one({'_id': compte_id})
+    client = db.clients.find_one({'_id': account['clientId']})
+
+    print("\n=== DETAILS DU COMPTE ===")
+    print(f"Numéro : {account['numeroCompte']}")
+    print(f"Solde: {account['solde']} €")
+    print(f"Statut: {account['statut']}")
+    print(f"Créé le : {account['dateCreation'].strftime('%d/%m/%Y %H:%M')}")
+    if client:
+        print(f"Propriétaire : {client['nom']} {client['prenom']}")
+    print("=========================")
+
+#------------menu account------------------
+def menu_accounts():
+    while True:
+        print("\n=== MENU COMPTES ===")
+        print("1. Créer un compte")
+        print("2. Liste des comptes")
+        print("3. Consulter un compte")
+        print("4. Modifier un compte")
+        print("5. Supprimer un compte")
+        print("0. Retour au menu principal")
+
+        choice = input("Votre choix: ")
+        match choice:
+            case "1":create_account()
+            case "2":display_accounts()
+            case "3":show_account()
+            #case "4":update_client()
+            #case "5":delete_client()
+            case "0":return
+            case _: print("choix invalide !")
 
