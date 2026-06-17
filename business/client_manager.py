@@ -1,5 +1,6 @@
 from database.db import db
 from utils import utils
+from models.client_model import Client
 
 def create_client():
     print("\n--- Création d'un client -----")
@@ -8,29 +9,33 @@ def create_client():
     email = input("Email: ")
     adresse = input("Adresse: ")
 
-    new_client = { "nom": nom,"prenom": prenom, "email": email, "adresse": adresse}
-    resultat = db.clients.insert_one(new_client)
-    print(f"Client {resultat.inserted_id} créé !")
+    new_client = Client(nom, prenom, email, adresse)
+    db.clients.insert_one(new_client.to_dict())
+    print(f"Client {new_client.nom} {new_client.prenom} créé !")
 
 def display_clients():
     print("\n --- Liste des clients --- ")
-    clients = list(db.clients.find())
+    documents = db.clients.find()
+
+    clients = [Client.from_dict(doc) for doc in documents]
     if not clients:
         print("Aucun client trouvé")
         return
-    for client in clients:
-        print(f"{client['nom'].upper()} {client['prenom']} :  {client['email']}")
+    for c in clients:
+        print(f"[{c._id}] {c.nom.upper()} {c.prenom} | {c.email}")
 
 def search_client():
     print("\n --Rechercher un client --- ")
     client_name = input("Nom du client (complet ou partiel: ")
-    clients = list(db.clients.find({"nom": {"$regex": client_name, "$options": "i"}}))
+    documents = list(db.clients.find({"nom": {"$regex": client_name, "$options": "i"}}))
+
+    clients = [Client.from_dict(doc) for doc in documents]
 
     if not clients:
         print('Aucun client avec ce nom trouvé')
     else:
-        for client in clients:
-            print(f" {client['nom'].upper()} {client['prenom']} : {client['email']}")
+        for c in clients:
+            print(f"[{c._id}] {c.nom.upper()} {c.prenom} | {c.adresse}")
 
 def update_client():
     print("\n -- Modification d'un client --- ")
@@ -40,15 +45,18 @@ def update_client():
         print("client introuvable !")
         return
 
-    client = db.clients.find_one({"_id": client_id})
+    doc = db.clients.find_one({"_id": client_id})
+    client = Client.from_dict(doc)
 
-    new_name = input(f"Nouveau nom ({client['nom']}) : ") or client['nom']
-    new_fname = input(f"Nouveau prénom ({client['prenom']}) : ") or client['prenom']
-    new_email = input(f"Nouvel email ({client['email']}) : ") or client['email']
-    new_address = input(f"Nouvelle adresse ({client['adresse']}) : ") or client['adresse']
+    client.nom = input(f"Nouveau nom ({client.nom}) : ") or client.nom
+    client.prenom = input(f"Nouveau prénom ({client.prenom}) : ") or client.prenom
+    client.email = input(f"Nouvel email ({client.email}) : ") or client.email
+    client.adresse = input(f"Nouvelle adresse ({client.adresse}) : ") or client.adresse
 
-    db.clients.update_one({"_id": client_id},
-            {"$set": {"nom": new_name, "prenom": new_fname, "email": new_email, "adresse": new_address}})
+    db.clients.update_one(
+        {"_id": client_id},{"$set": {"nom": client.nom,"prenom": client.prenom,"email": client.email,
+            "adresse": client.adresse}}
+    )
     print("Client mis à jour avec succès")
 
 def delete_client():
