@@ -1,5 +1,4 @@
 from database.db import db
-from bson.objectid import ObjectId
 from utils import utils
 
 def create_client():
