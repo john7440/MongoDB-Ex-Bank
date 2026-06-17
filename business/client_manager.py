@@ -19,3 +19,14 @@ def display_clients():
         return
     for client in clients:
         print(f"{client['nom'].upper()} {client['prenom']} :  {client['email']}")
+
+def search_client():
+    print("\n --Rechercher un client --- ")
+    client_name = input("Nom du client (complet ou partiel: ")
+    clients = list(db.clients.find({"nom": {"$regex": client_name, "$options": "i"}}))
+
+    if not clients:
+        print('Aucun client avec ce nom trouvé')
+    else:
+        for client in clients:
+            print(f" {client['nom'].upper()} {client['prenom']} : {client['email']}")
