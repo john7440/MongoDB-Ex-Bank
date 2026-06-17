@@ -1,6 +1,8 @@
 from database.db import db
 from models.client_model import Client
 from models.account_model import Account
+from models.operation_model import Deposit, Withdrawal, Transfer
+
 
 #--------------------------------clients---------------------------------------
 def select_client():
@@ -60,3 +62,13 @@ def select_account():
     except ValueError:
         print("Veuillez entrer un nombre valide")
         return None
+
+def polymorphisme_from_doc(doc):
+    """prend un doc Mongo et retourne le bon objet enfant"""
+    if doc['type_operation'] == "DEPOT":
+        return Deposit(doc['montant'], doc['description'], doc['compte_source_id'], doc.get('mode_paiement'), doc['date_operation'], doc['_id'])
+    elif doc['type_operation'] == "RETRAIT":
+        return Withdrawal(doc['montant'], doc['description'], doc['compte_source_id'], doc.get('frais'), doc['date_operation'], doc['_id'])
+    elif doc['type_operation'] == "VIREMENT":
+        return Transfer(doc['montant'], doc['description'], doc['compte_source_id'], doc.get('compte_destinataire_id'), doc.get('motif'), doc['date_operation'], doc['_id'])
+    return None
