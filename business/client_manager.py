@@ -1,5 +1,6 @@
 from database.db import db
 from bson.objectid import ObjectId
+from utils import utils
 
 def create_client():
     print("\n--- Création d'un client -----")
@@ -10,7 +11,7 @@ def create_client():
 
     new_client = { "nom": nom,"prenom": prenom, "email": email, "adresse": adresse}
     resultat = db.clients.insert_one(new_client)
-    print(f"Client {resultat.nom} {resultat.prenom} créé !")
+    print(f"Client {resultat.inserted_id} créé !")
 
 def display_clients():
     print("\n --- Liste des clients --- ")
@@ -19,7 +20,7 @@ def display_clients():
         print("Aucun client trouvé")
         return
     for client in clients:
-        print(f"'{client['id']} {client['nom'].upper()} {client['prenom']} :  {client['email']}")
+        print(f"{client['nom'].upper()} {client['prenom']} :  {client['email']}")
 
 def search_client():
     print("\n --Rechercher un client --- ")
@@ -34,36 +35,50 @@ def search_client():
 
 def update_client():
     print("\n -- Modification d'un client --- ")
-    search_id = input("ID: ")
-    try:
-        client_id = ObjectId(search_id)
-        client = db.clients.find_one({"_id": client_id})
+    client_id = utils.select_client()
 
-        if not client:
-            print("client introuvable !")
-            return
+    if not client_id:
+        print("client introuvable !")
+        return
 
-        new_name = input(f"Nouveau nom ({client['nom']}) : ") or client['nom']
-        new_fname = input(f"Nouveau prénom ({client['prenom']}) : ") or client['prenom']
-        new_email = input(f"Nouvel email ({client['email']}) : ") or client['email']
-        new_address = input(f"Nouvelle adresse ({client['adresse']}) : ") or client['adresse']
+    client = db.clients.find_one({"_id": client_id})
 
-        db.clients.update_one({"_id": client_id},
-            {"$set": {"nom": new_name, "prenom": new_fname, "email": new_email, "adresse": new_address}}
-        )
+    new_name = input(f"Nouveau nom ({client['nom']}) : ") or client['nom']
+    new_fname = input(f"Nouveau prénom ({client['prenom']}) : ") or client['prenom']
+    new_email = input(f"Nouvel email ({client['email']}) : ") or client['email']
+    new_address = input(f"Nouvelle adresse ({client['adresse']}) : ") or client['adresse']
 
-    except Exception as e:
-        print("Id invalive: ", e)
+    db.clients.update_one({"_id": client_id},
+            {"$set": {"nom": new_name, "prenom": new_fname, "email": new_email, "adresse": new_address}})
+    print("Client mis à jour avec succès")
 
 def delete_client():
     print("\n -- Supprimer un client --- ")
-    search_id = input("ID: ")
-    try:
-        client_id = db.clients.find_one({"_id": ObjectId(search_id)})
-        result = db.clients.delete_one({"_id": ObjectId(client_id)})
-        if result.deleted_count > 0:
-            print("Client correctement supprimé")
-        else:
-            print("Client introuvable !")
-    except Exception as e:
-        print("Id invalide: ", e)
+    client_id = utils.select_client()
+
+    if not client_id:
+        print("client introuvable !")
+        return
+    db.clients.delete_one({"_id": client_id})
+    print("Client supprimé avec success")
+
+#------------menu client------------------
+def menu_clients():
+    while True:
+        print("\n=== MENU CLIENTS ===")
+        print("1. Créer un client")
+        print("2. Lister les clients")
+        print("3. Rechercher un client")
+        print("4. Modifier un client")
+        print("5. Supprimer un client")
+        print("0. Retour au menu principal")
+
+        choice = input("Votre choix: ")
+        match choice:
+            case "1":create_client()
+            case "2":display_clients()
+            case "3":search_client()
+            case "4":update_client()
+            case "5":delete_client()
+            case "0":return
+            case _: print("choix invalide !")
