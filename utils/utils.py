@@ -1,8 +1,11 @@
 from database.db import db
+from models.client_model import Client
+from models.account_model import Account
 
 #--------------------------------clients---------------------------------------
 def select_client():
-    clients = list(db.clients.find())
+    documents = db.clients.find()
+    clients = [Client.from_dict(doc) for doc in documents]
 
     if not clients:
         print("Aucun client en bdd")
@@ -10,7 +13,7 @@ def select_client():
 
     print("\n ---Selectionnez un client ----")
     for i, c in enumerate(clients,1):
-        print(f"{i}. {c['nom'].upper()} {c['prenom']} | {c['email']}")
+        print(f"{i}. {c.nom.upper()} {c.prenom} | {c.email}")
 
     cl_choice = input("\nEntrez le numéro du client (0 pour annuler): ")
     if cl_choice == '0':
@@ -19,7 +22,7 @@ def select_client():
     try:
         index = int(cl_choice) - 1
         if 0 <= index < len(clients):
-            return clients[index]['_id']
+            return clients[index]._id
         else:
             print("Pas de client trouvé pour ce numéro")
             return None
@@ -29,26 +32,28 @@ def select_client():
 
 #  -------------------------------comptes -------------------------------------
 def select_account():
-    comptes = list(db.comptes.find())
+    documents = db.comptes.find()
+    accounts = [Account.from_dict(doc) for doc in documents]
 
-    if not comptes:
+    if not accounts:
         print("Pas de compte en bdd")
         return None
 
     print("\n ---Selectionnez un compte ----")
-    for i, c in enumerate(comptes,1):
-        client = db.clients.find_one({"_id": c['clientId']})
-        nom_client = f"{client['nom']} {client['prenom']}" if client else "Client Inconnu"
+    for i, c in enumerate(accounts,1):
+        client_doc = db.clients.find_one({"_id": c.client_id})
+        client = Client.from_dict(client_doc) if client_doc else None
+        nom_client = f"{client.nom} {client.prenom}" if client else "Client Inconnu"
 
-        print(f"{i}. {c['numeroCompte']} | Solde: {c['solde']}€ | Statut: {c['statut']} | Propriétaire: {nom_client}")
+        print(f"{i}. {c.numero_compte} | Solde: {c.solde}€ | Statut: {c.statut} | Propriétaire: {nom_client}")
 
     account_choice = input("\nEntrez le n° du compte (0 pour annuler): ")
     if account_choice == '0':
         return None
     try:
         index = int(account_choice) - 1
-        if 0 <= index < len(comptes):
-            return comptes[index]['_id']
+        if 0 <= index < len(accounts):
+            return accounts[index]._id
         else:
             print("Numéro hors limite")
             return None
