@@ -31,7 +31,7 @@ def deposit():
     db.operations.insert_one(new_deposit.to_dict())
 
     db.comptes.update_one({"_id": account_id}, {"$inc": {"solde": amount}})
-    print(f"Dépot de {amount} {payment_method} effectué avec succes")
+    print(f"Dépot de {amount} ({payment_method}) effectué avec succes")
 
 def withdrawal():
     print("\n --- Effectuer un retrait ---")
@@ -118,7 +118,7 @@ def transaction_history():
 
     operations = [utils.polymorphisme_from_doc(doc) for doc in documents]
 
-    print("\n===== RELEVÉ D'OPERATIONS ====")
+    print("\n============ RELEVÉ D'OPERATIONS ================")
     if not operations:
         print("Aucune opération pour ce compte")
     else:
@@ -131,10 +131,10 @@ def transaction_history():
                 print(f"[{date_str}] RETRAIT : -{op.montant} € (Frais: {op.frais}€)")
             elif isinstance(op, Transfer):
                 if op.compte_source_id == account_id:
-                    print(f"[{date_str}] VIREMENT ÉMIS : -{op.montant} € (Motif: {op.motif})")
+                    print(f"[{date_str}] VIREMENT EMIS : -{op.montant} € (Motif: {op.motif})")
                 else:
                     print(f"[{date_str}] VIREMENT REÇU : +{op.montant} € (Motif: {op.motif})")
-            print("===========================")
+            print("=============================================")
 
 #------------menu operation------------------
 def menu_operations():

@@ -22,11 +22,11 @@ def display_clients():
         print("Aucun client trouvé")
         return
     for c in clients:
-        print(f"[{c._id}] {c.nom.upper()} {c.prenom} | {c.email}")
+        print(f"{c.nom.upper()} {c.prenom} | {c.email}")
 
 def search_client():
     print("\n --Rechercher un client --- ")
-    client_name = input("Nom du client (complet ou partiel: ")
+    client_name = input("Nom du client (complet ou partiel): ")
     documents = list(db.clients.find({"nom": {"$regex": client_name, "$options": "i"}}))
 
     clients = [Client.from_dict(doc) for doc in documents]
@@ -35,7 +35,7 @@ def search_client():
         print('Aucun client avec ce nom trouvé')
     else:
         for c in clients:
-            print(f"[{c._id}] {c.nom.upper()} {c.prenom} | {c.adresse}")
+            print(f"{c.nom.upper()} {c.prenom} | {c.adresse}")
 
 def update_client():
     print("\n -- Modification d'un client --- ")
