@@ -1,10 +1,11 @@
 @startuml BankingSystem
 
-title Exo MongoDb -  bank
+title Exo MongoDb - bank
 
 abstract class Operation {
   # id : Long
   # montant : double
+  # compte_source_id : Long
   # date_operation : LocalDateTime
   # description : String
 
@@ -19,6 +20,7 @@ class Retrait {
 }
 
 class Virement {
+  - compte_destination_id : Long
   - motif : String
 }
 
@@ -28,6 +30,7 @@ class CompteBancaire {
   - solde : double
   - date_creation : LocalDate
   - statut : StatutCompte
+  - client_id :Long
 }
 
 class Client {
