@@ -99,8 +99,9 @@ def transfer():
         print("Le compte source et destinataire doivent etre différents")
         return
 
-    source_account_doc = db.comptes.find_one({"_id": source_account_id})
-    source_account = Account.from_dict(source_account_doc)
+    source_account = get_active_account(source_account_id)
+    if not source_account:
+        return
 
     try:
         amount =float(input(f"Montant à virer (Solde dispo: {source_account.solde} €) : "))
