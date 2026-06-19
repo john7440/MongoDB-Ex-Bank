@@ -4,7 +4,7 @@ from typing import Optional, Any
 
 class MongoDocument:
     """
-    mixin fournissant to_dict() et from_dict() pour tous les modeles MongoDB
+    Base mixin for MongoDB document models
     """
     _fields: tuple[str, ...] = ()
 
@@ -24,6 +24,15 @@ class MongoDocument:
 
     @classmethod
     def from_dict(cls, data: dict) -> Optional["MongoDocument"]:
+        """Deserialize a MongoDB document dictionary into a model instance
+
+           Reads each key declared in ``_fields`` from ``data`` using
+           ``dict.get()``, missing keys  resolve to ``None``
+
+           Returns:
+              a new instance of the calling class populated with values
+               from ``data``, or ``None`` if ``data`` is falsy
+        """
         if not data:
             return None
         return cls(**{f: data.get(f) for f in cls._fields})
