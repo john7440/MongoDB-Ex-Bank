@@ -20,7 +20,8 @@ def deposit():
     print("\n --- Effectuer un dépot---")
     account_id = utils.select_account()
 
-    if account_id == 0:
+    account = get_active_account(account_id)
+    if not account:
         return
 
     try:
@@ -49,18 +50,25 @@ def deposit():
 def withdrawal():
     print("\n --- Effectuer un retrait ---")
     account_id = utils.select_account()
-    if account_id == 0:
+
+    account = get_active_account(account_id)
+    if not account:
         return
 
-    compte_doc = db.comptes.find_one({"_id": account_id})
-    account = Account.from_dict(compte_doc)
     print(f"Solde disponible : {account.solde} €")
 
-    amount = float(input("Montant à retirer: "))
-    costs = float(input("Frais de retrait (0 si aucun) : ") or "0")
+    try:
+        amount = float(input("Montant à retirer : "))
+        costs = float(input("Frais de retrait (0 si aucun) : ") or "0")
+        if amount <= 0:
+            print("Le montant doit être positif !")
+            return
+    except ValueError:
+        print("Montant invalide")
+        return
 
-    if(amount+costs) > account.solde:
-        print("Solde insuffisant")
+    if (amount + costs) > account.solde:
+        print(f"Solde insuffisant! (Requis : {amount + costs:,.2f} € | Disponible : {account.solde:,.2f} €)")
         return
 
     new_withdrawal = Withdrawal(
