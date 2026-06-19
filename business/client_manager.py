@@ -24,7 +24,7 @@ def display_clients():
         print("Aucun client trouvé")
         return
     for c in clients:
-        print(f"{c.nom.upper()} {c.prenom} | {c.email}")
+        print(f"{c.nom.upper()} {c.prenom} | {c.email} | {c.adresse}")
 
 #------------------- search -----------------------------------------
 def search_client():
@@ -74,7 +74,7 @@ def delete_client():
 
     comptes_count = db.comptes.count_documents({"client_id": client_id})
     if comptes_count > 0:
-        print(f"Impossible : ce client possède encore au moins 1 compte actif!")
+        print("Impossible : ce client possède encore au moins 1 compte actif!")
         return
 
     db.clients.delete_one({"_id": client_id})
