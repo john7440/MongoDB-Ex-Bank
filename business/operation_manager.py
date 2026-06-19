@@ -5,10 +5,10 @@ from utils import utils
 from database.db import db
 
 def get_active_account(account_id):
-    doc = db.accounts.find_one({"_id": account_id})
+    doc = db.comptes.find_one({"_id": account_id})
     account = Account.from_dict(doc)
     if not account:
-        print("Compte introuvale")
+        print("Compte introuvable")
         return None
     if account.statut != "ACTIF":
         print(f"Operation annulée: le compte est {account.statut}")
