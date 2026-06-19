@@ -38,5 +38,6 @@ class MongoDocument:
         return cls(**{f: data.get(f) for f in cls._fields})
 
     def __repr__(self) -> str:
+        """Return an unambiguous string representation of the document"""
         attrs = ", ".join(f"{f}={getattr(self, f)!r}" for f in self._fields)
         return f"{self.__class__.__name__}({attrs})"
