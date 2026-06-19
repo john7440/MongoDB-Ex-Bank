@@ -4,6 +4,17 @@ from utils import utils
 
 from database.db import db
 
+def get_active_account(account_id):
+    doc = db.accounts.find_one({"_id": account_id})
+    account = Account.from_dict(doc)
+    if not account:
+        print("Compte introuvale")
+        return None
+    if account.statut != "ACTIF":
+        print(f"Operation annulée: le compte est {account.statut}")
+        return None
+    return account
+
 #-----------------Depot-----------------------
 def deposit():
     print("\n --- Effectuer un dépot---")
