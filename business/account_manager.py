@@ -3,6 +3,7 @@ from models.account_model import Account
 from models.client_model import Client
 from utils import utils
 
+#--------------------------create----------------------------------
 def create_account():
     print("\n --- Création d'un compte ---")
     print("A quel client appartient ce compte ?")
@@ -24,6 +25,7 @@ def create_account():
     db.comptes.insert_one(new_account.to_dict())
     print("Compte créé avec succes")
 
+#--------------------------read all----------------------------------
 def display_accounts():
     print("\n --- Liste des comptes ---")
     documents = db.comptes.find()
@@ -58,6 +60,7 @@ def show_account():
         print(f"Propriétaire : {client.nom} {client.prenom}")
     print("=========================")
 
+#-----------------------------update------------------------
 def update_account_status():
     account_id = utils.select_account()
 
@@ -81,6 +84,7 @@ def update_account_status():
     db.comptes.update_one({"_id": account_id}, {"$set": {"statut": account.statut}})
     print("Statut du compte mis à jour")
 
+#-------------------------------delete ----------
 def delete_account():
     account_id = utils.select_account()
 
@@ -90,7 +94,6 @@ def delete_account():
     db.comptes.delete_one({'_id': account_id})
     print("Compte supprimé avec succes")
 
-
 #------------menu account------------------
 def menu_accounts():
     while True:
@@ -98,7 +101,7 @@ def menu_accounts():
         print("1. Créer un compte")
         print("2. Liste des comptes")
         print("3. Consulter un compte")
-        print("4. Modifier un compte")
+        print("4. Modifier statut compte")
         print("5. Supprimer un compte")
         print("0. Retour au menu principal")
 

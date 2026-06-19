@@ -2,6 +2,7 @@ from database.db import db
 from utils import utils
 from models.client_model import Client
 
+#------------------------create--------------------------
 def create_client():
     print("\n--- Création d'un client -----")
     nom = input("Nom: ")
@@ -13,6 +14,7 @@ def create_client():
     db.clients.insert_one(new_client.to_dict())
     print(f"Client {new_client.nom} {new_client.prenom} créé !")
 
+#---------------------------read all -------------------------------
 def display_clients():
     print("\n --- Liste des clients --- ")
     documents = db.clients.find()
@@ -24,6 +26,7 @@ def display_clients():
     for c in clients:
         print(f"{c.nom.upper()} {c.prenom} | {c.email}")
 
+#------------------- search -----------------------------------------
 def search_client():
     print("\n --Rechercher un client --- ")
     client_name = input("Nom du client (complet ou partiel): ")
@@ -37,6 +40,7 @@ def search_client():
         for c in clients:
             print(f"{c.nom.upper()} {c.prenom} | {c.adresse}")
 
+#---------------------------update----------------------------------
 def update_client():
     print("\n -- Modification d'un client --- ")
     client_id = utils.select_client()
@@ -59,6 +63,7 @@ def update_client():
     )
     print("Client mis à jour avec succès")
 
+#--------------------------delete------------------------------------
 def delete_client():
     print("\n -- Supprimer un client --- ")
     client_id = utils.select_client()

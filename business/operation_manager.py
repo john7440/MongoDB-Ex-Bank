@@ -4,6 +4,7 @@ from utils import utils
 
 from database.db import db
 
+#-----------------Depot-----------------------
 def deposit():
     print("\n --- Effectuer un dépot---")
     account_id = utils.select_account()
@@ -33,6 +34,7 @@ def deposit():
     db.comptes.update_one({"_id": account_id}, {"$inc": {"solde": amount}})
     print(f"Dépot de {amount} ({payment_method}) effectué avec succes")
 
+#-------------------------------retrait-----------------
 def withdrawal():
     print("\n --- Effectuer un retrait ---")
     account_id = utils.select_account()
@@ -61,6 +63,7 @@ def withdrawal():
     db.comptes.update_one({"_id": account_id}, {"$inc": {"solde": -(amount + costs)}})
     print(f"Retrait de {amount} € ( + frais: {costs} €) effectué")
 
+#-----------------------virement--------------------------
 def transfer():
     print("\n --- Effectuer un virement ---")
     print("\n[1/2] Sélectionnez le compte SOURCE (celui qui envoie l'argent) :")
@@ -105,6 +108,7 @@ def transfer():
 
     print(f"Virement de {amount} € effectué avec succès")
 
+#-------------------historique-----------------------------------
 def transaction_history():
     print("\n ---Historique des operations ---")
     print("De quel compte voulez vous voir l'historique ?")
