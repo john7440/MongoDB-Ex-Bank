@@ -71,6 +71,12 @@ def delete_client():
     if not client_id:
         print("client introuvable !")
         return
+
+    comptes_count = db.comptes.count_documents({"client_id": client_id})
+    if comptes_count > 0:
+        print(f"Impossible : ce client possède encore au moins 1 compte actif!")
+        return
+
     db.clients.delete_one({"_id": client_id})
     print("Client supprimé avec success")
 
