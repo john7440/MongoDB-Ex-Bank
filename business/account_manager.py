@@ -87,11 +87,20 @@ def update_account_status():
 #-------------------------------delete ----------
 def delete_account():
     account_id = utils.select_account()
-
     if not account_id:
         return
 
-    db.comptes.delete_one({'_id': account_id})
+    doc = db.comptes.find_one({"_id": account_id})
+    account = Account.from_dict(doc)
+    if not account:
+        print("Compte introuvable")
+        return
+
+    if account.solde != 0:
+        print("Impossible de supprimer ce compte (solde positif)")
+        return
+
+    db.comptes.delete_one({"_id": account_id})
     print("Compte supprimé avec succes")
 
 #------------menu account------------------
