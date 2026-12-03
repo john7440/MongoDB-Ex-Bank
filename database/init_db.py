@@ -1,79 +1,73 @@
+"""Insert demo records into a disposable, empty bank database."""
+
+from bson import ObjectId
 from pymongo import MongoClient
 
 from models.account_model import Account
 from models.client_model import Client
-from models.operation_model import Deposit, Withdrawal, Transfer
-
-client = MongoClient('localhost', 27017)
-db = client['bank_db']
-
-#-----réinit---------
-db.clients.drop()
-db.comptes.drop()
-db.operations.drop()
-
-# --------création des clients --------------------
-mor = Client(nom="Miop",prenom="Dor",email="dor.miop@skyblog.fr",adresse="3 rue de la pierre en bois")
-theo = Client(nom="Sarhane", prenom="Théodore",email="theodort_du_64@3dx.fr", adresse="Salle Connexion")
-eva = Client(nom="Zion-Fiscal", prenom="Eva",email="eva_zion_fiscal@impots.gouv", adresse="Panama")
-
-clients_insert = db.clients.insert_many([mor.to_dict(), theo.to_dict(), eva.to_dict()])
-mor._id  = clients_insert.inserted_ids[0]
-theo._id = clients_insert.inserted_ids[1]
-eva._id  = clients_insert.inserted_ids[2]
-
-# ---------------------création comptes------------
-compte_mor = Account(numero_compte="FR123456789",solde=1_500_000.00, statut="ACTIF", client_id=mor._id)
-compte_theo= Account(numero_compte="FR987654321", solde=9.00,statut="ACTIF",client_id=theo._id)
-compte_eva= Account(numero_compte="FR666666666", solde=8_300_000.26, statut="ACTIF", client_id=eva._id)
-
-comptes_insert = db.comptes.insert_many([compte_mor.to_dict(),compte_theo.to_dict(),compte_eva.to_dict()])
-
-compte_mor._id  = comptes_insert.inserted_ids[0]
-compte_theo._id = comptes_insert.inserted_ids[1]
-compte_eva._id  = comptes_insert.inserted_ids[2]
-
-#-------------operations------------
-operations = [
-    Deposit(montant=5900, description="Dépot salaire en especes",compte_source_id=compte_mor._id,mode_paiement="Especes"),
-    Deposit(montant=57,description="Dépot salaire en croquettes",compte_source_id=compte_theo._id,mode_paiement="Croquettes"),
-
-    Withdrawal(montant=50,description="Retrait distributeur (de croquettes)",compte_source_id=compte_theo._id,frais=1.50),
-
-    Transfer(montant=850.50,description="Remboursement resto",compte_source_id=compte_eva._id,compte_destinataire_id=compte_mor._id,
-        motif="Dîner célébration de mardi"),
-]
-
-def apply_operation(operation, comptes: dict):
-    source = comptes.get(str(operation.compte_source_id))
-
-    if operation.type_operation == "DEPOT":
-        source.solde += operation.montant
-    elif operation.type_operation == "RETRAIT":
-        source.solde -= (operation.montant + operation.frais)
-    elif operation.type_operation == "VIREMENT":
-        dest = comptes.get(str(operation.compte_destinataire_id))
-        source.solde -= operation.montant
-        dest.solde   += operation.montant
-
-all_accounts = [compte_mor, compte_theo, compte_eva]
-
-comptes_index = {str(c._id): c for c in all_accounts}
-
-for op in operations:
-    apply_operation(op, comptes_index)
-
-ops_insert = db.operations.insert_many([op.to_dict() for op in operations])
-for op, operation_id in zip(operations, ops_insert.inserted_ids):
-    op._id = operation_id
-
-#----------maj bdd--------------------------
-for compte in all_accounts:
-    db.comptes.update_one({"_id": compte._id},{"$set": {"solde": compte.solde}})
-
-print('----Data crées avec succes---')
-print(f"{db.clients.count_documents({})} clients ajoutés")
-print(f"{db.comptes.count_documents({})} comptes ajoutés")
-print(f"{db.operations.count_documents({})} opérations ajoutées")
+from models.operation_model import Deposit, Transfer, Withdrawal
 
 
+def _demo_id(sequence: int) -> ObjectId:
+    """Assign stable IDs so concurrent seed attempts cannot duplicate fixtures."""
+    return ObjectId(f"ba4bd3000000000000{sequence:06x}")
+
+
+def seed_demo_data(db) -> bool:
+    """Insert a complete fixture into empty banking collections only.
+
+    Return False if any banking collection has data. A failed insert may leave
+    a partial fixture on a standalone server; the next attempt skips it. This
+    routine never deletes or updates records to repair partial data.
+    """
+    collections = (db.clients, db.comptes, db.operations)
+    if any(collection.find_one({}, {"_id": 1}) is not None for collection in collections):
+        return False
+
+    clients = [
+        Client(nom="Moreau", prenom="Camille", email="camille@example.invalid",
+               adresse="Adresse de démonstration A", _id=_demo_id(1)),
+        Client(nom="Martin", prenom="Théo", email="theo@example.invalid",
+               adresse="Adresse de démonstration B", _id=_demo_id(2)),
+        Client(nom="Bernard", prenom="Éva", email="eva@example.invalid",
+               adresse="Adresse de démonstration C", _id=_demo_id(3)),
+    ]
+    first, second, third = accounts = [
+        Account(numero_compte="FR123456789", solde=1_500_000.00, statut="ACTIF",
+                client_id=clients[0]._id, _id=_demo_id(11)),
+        Account(numero_compte="FR987654321", solde=9.00, statut="ACTIF",
+                client_id=clients[1]._id, _id=_demo_id(12)),
+        Account(numero_compte="FR666666666", solde=8_300_000.26, statut="ACTIF",
+                client_id=clients[2]._id, _id=_demo_id(13)),
+    ]
+    cash = Deposit(montant=5900, description="Dépôt de salaire", compte_source_id=first._id,
+                   mode_paiement="Espèces", _id=_demo_id(21))
+    bonus = Deposit(montant=57, description="Dépôt complémentaire", compte_source_id=second._id,
+                    mode_paiement="Espèces", _id=_demo_id(22))
+    withdrawal = Withdrawal(montant=50, description="Retrait au distributeur",
+                            compte_source_id=second._id, frais=1.50, _id=_demo_id(23))
+    transfer = Transfer(montant=850.50, description="Remboursement",
+                        compte_source_id=third._id, compte_destinataire_id=first._id,
+                        motif="Dépense partagée", _id=_demo_id(24))
+
+    first.solde += cash.montant + transfer.montant
+    second.solde += bonus.montant - withdrawal.montant - withdrawal.frais
+    third.solde -= transfer.montant
+
+    db.clients.insert_many([client.to_dict() for client in clients])
+    db.comptes.insert_many([account.to_dict() for account in accounts])
+    db.operations.insert_many([op.to_dict() for op in (cash, bonus, withdrawal, transfer)])
+    return True
+
+
+def main():
+    """Run the opt-in seed from the command line."""
+    with MongoClient("localhost", 27017) as client:
+        if seed_demo_data(client["bank_db"]):
+            print("Données de démonstration ajoutées.")
+        else:
+            print("Initialisation ignorée : la base contient déjà des données.")
+
+
+if __name__ == "__main__":
+    main()
